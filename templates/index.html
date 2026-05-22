@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>📚 Book Recommender</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="logo">📚 <span>Biblios</span></div>
+      <p class="tagline">Discover your next great read</p>
+    </div>
+  </header>
+
+  <main>
+ 
+    <section class="search-section">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search by title, author, or genre…" />
+        <button onclick="runSearch()">Search</button>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('recommend')">🔍 Recommend</button>
+      <button class="tab" onclick="switchTab('browse')">📖 Browse</button>
+      <button class="tab" onclick="switchTab('genre')">🏷️ By Genre</button>
+    </div>
+
+    <section id="tab-recommend" class="tab-content active">
+      <div class="input-row">
+        <input type="text" id="recInput" placeholder="Enter a book title (e.g. Dune, 1984…)" />
+        <button onclick="getRecommendations()">Get Recommendations</button>
+      </div>
+      <div id="recResults" class="cards-grid"></div>
+    </section>
+
+    <!-- Browse Tab -->
+    <section id="tab-browse" class="tab-content">
+      <div id="browseResults" class="cards-grid"></div>
+      <div class="pagination">
+        <button id="prevBtn" onclick="changePage(-1)" disabled>← Prev</button>
+        <span id="pageInfo">Page 1</span>
+        <button id="nextBtn" onclick="changePage(1)">Next →</button>
+      </div>
+    </section>
+
+    <section id="tab-genre" class="tab-content">
+      <div id="genreButtons" class="genre-list"></div>
+      <div id="genreResults" class="cards-grid"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    let currentPage = 1;
+    const perPage = 12;
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      event.target.classList.add('active');
+      if (name === 'browse') loadBooks();
+      if (name === 'genre') loadGenres();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3000);
+    }
+
+    function buildCard(book, showSim = false) {
+      const stars = '★'.repeat(Math.round(book.rating)) + '☆'.repeat(5 - Math.round(book.rating));
+      const sim = showSim && book.similarity
+        ? `<span class="badge">Match: ${(book.similarity * 100).toFixed(0)}%</span>`
+        : '';
+      return `
+        <div class="card" onclick="prefillRecommend('${book.title.replace(/'/g,"\\'")}')">
+          <div class="card-genre">${book.genre}</div>
+          <h3 class="card-title">${book.title}</h3>
+          <p class="card-author">${book.author} · ${book.year}</p>
+          <p class="card-desc">${book.description.slice(0, 120)}…</p>
+          <div class="card-footer">
+            <span class="stars">${stars}</span>
+            <span class="rating">${book.rating}</span>
+            ${sim}
+          </div>
+        </div>`;
+    }
+
+    function renderCards(container, books, showSim = false) {
+      if (!books.length) {
+        container.innerHTML = '<p class="empty">No books found.</p>';
+        return;
+      }
+      container.innerHTML = books.map(b => buildCard(b, showSim)).join('');
+    }
+
+    async function getRecommendations() {
+      const title = document.getElementById('recInput').value.trim();
+      if (!title) { showToast('Please enter a book title'); return; }
+      const res = await fetch(`/api/recommend?title=${encodeURIComponent(title)}`);
+      const data = await res.json();
+      const el = document.getElementById('recResults');
+      if (data.error) { el.innerHTML = `<p class="empty">${data.error}</p>`; return; }
+      renderCards(el, data.recommendations, true);
+    }
+
+    function prefillRecommend(title) {
+      document.getElementById('recInput').value = title;
+      switchTabByName('recommend');
+      getRecommendations();
+    }
+
+    function switchTabByName(name) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      document.querySelector(`.tab[onclick="switchTab('${name}')"]`).classList.add('active');
+    }
+
+    async function loadBooks() {
+      const res = await fetch(`/api/books?page=${currentPage}&per_page=${perPage}`);
+      const data = await res.json();
+      renderCards(document.getElementById('browseResults'), data.books);
+      document.getElementById('pageInfo').textContent = `Page ${currentPage} of ${Math.ceil(data.total / perPage)}`;
+      document.getElementById('prevBtn').disabled = currentPage === 1;
+      document.getElementById('nextBtn').disabled = currentPage * perPage >= data.total;
+    }
+
+    function changePage(dir) {
+      currentPage += dir;
+      loadBooks();
+    }
+
+    async function loadGenres() {
+      const res = await fetch('/api/genres');
+      const data = await res.json();
+      const el = document.getElementById('genreButtons');
+      el.innerHTML = data.genres.map(g =>
+        `<button class="genre-btn" onclick="loadByGenre('${g}')">${g}</button>`
+      ).join('');
+    }
+
+    async function loadByGenre(genre) {
+      document.querySelectorAll('.genre-btn').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+      const res = await fetch(`/api/genre?name=${encodeURIComponent(genre)}`);
+      const data = await res.json();
+      renderCards(document.getElementById('genreResults'), data.books);
+    }
+
+    // ── Search ────────────────────────────────────────────────────
+    async function runSearch() {
+      const q = document.getElementById('searchInput').value.trim();
+      if (!q) return;
+      switchTabByName('browse');
+      const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      renderCards(document.getElementById('browseResults'), data.results);
+      document.getElementById('pageInfo').textContent = `Search: "${q}"`;
+      document.getElementById('prevBtn').disabled = true;
+      document.getElementById('nextBtn').disabled = true;
+    }
+
+    document.getElementById('searchInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') runSearch();
+    });
+    document.getElementById('recInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') getRecommendations();
+    });
+  </script>
+</body>
+</html>
