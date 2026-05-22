@@ -1,29 +1,30 @@
 # 📚 Biblios — AI Book Recommender System
 
-Biblios is an AI-powered Book Recommendation System built using Python, Flask, and Scikit-learn. It recommends books based on title, genre, author, and description using TF-IDF Vectorization and Cosine Similarity.
+An AI-powered Book Recommendation System built using Python, Flask, and Scikit-learn.  
+The system recommends books based on title, genre, author, and description using TF-IDF Vectorization and Cosine Similarity.
 
 ---
 
 ## 🚀 Features
 
-- 📖 Smart book recommendations
-- 🔍 Search books by title, author, or genre
-- 🎯 Genre-based recommendations
-- ⚡ REST API support
-- 🎨 Responsive modern UI
-- 🤖 AI-based similarity engine
+- Smart book recommendations
+- Search by title, author, or genre
+- Genre-based recommendations
+- REST API integration
+- Responsive modern UI
 
 ---
 
 ## 🛠️ Tech Stack
 
-| Technology | Usage |
-|------------|-------|
-| Python | Backend |
-| Flask | Web Framework |
-| Scikit-learn | Machine Learning |
-| Pandas & NumPy | Data Processing |
-| HTML, CSS, JavaScript | Frontend UI |
+- Python
+- Flask
+- Scikit-learn
+- Pandas
+- NumPy
+- HTML
+- CSS
+- JavaScript
 
 ---
 
@@ -45,20 +46,83 @@ book_recommender_system/
 │
 └── static/
     └── style.css
-⚙️ Installation
-1️⃣ Clone Repository
+```
+
+---
+
+## ⚙️ Installation
+
+### Clone Repository
+
+```bash
 git clone https://github.com/Ruthika6/Biblios.git
 cd Biblios
-2️⃣ Create Virtual Environment
+```
+
+### Create Virtual Environment
+
+```bash
 python -m venv venv
-3️⃣ Activate Environment
-Windows
+```
+
+### Activate Environment
+
+#### Windows
+
+```bash
 venv\Scripts\activate
-Mac/Linux
+```
+
+#### Mac/Linux
+
+```bash
 source venv/bin/activate
-4️⃣ Install Dependencies
+```
+
+### Install Dependencies
+
+```bash
 pip install -r requirements.txt
-5️⃣ Run Application
+```
+
+### Run Application
+
+```bash
 python app.py
-🌐 Open in Browser
+```
+
+---
+
+## 🌐 Open in Browser
+
+```bash
 http://127.0.0.1:5000
+```
+
+---
+
+## 🔌 API Endpoints
+
+| Endpoint | Description |
+|----------|-------------|
+| `/api/recommend?title=1984` | Recommend similar books |
+| `/api/search?q=Harry` | Search books |
+| `/api/genre?name=Fantasy` | Genre recommendations |
+| `/api/books` | Browse books |
+| `/api/genres` | List all genres |
+
+---
+
+## 🧠 Machine Learning Used
+
+- TF-IDF Vectorization
+- Cosine Similarity
+- Content-Based Recommendation System
+
+---
+
+## 👩‍💻 Author
+
+Ruthika Reddy
+
+GitHub: https://github.com/Ruthika6
